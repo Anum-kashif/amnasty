@@ -1179,7 +1179,7 @@ function renderCart(){
   <div class="total-row"><strong>Total</strong><strong>${money(sub+delivery)}</strong></div>
   ${sub<SETTINGS.minimumOrder?`<p class="small-note">Add ${money(SETTINGS.minimumOrder-sub)} more to reach the minimum order amount of Rs.1,500.</p>`:""}
   <button class="gold-btn checkout-btn" onclick="goCheckout()" ${sub<SETTINGS.minimumOrder?"disabled":""}>Continue to Checkout</button>
-  <p class="small-note">Flat delivery charge: Rs.250. No extra delivery fee on larger orders.</p>`;
+  <p class="small-note">Flat delivery charge: Rs.300. No extra delivery fee on larger orders.</p>`;
 }
 
 function changeCartLine(index,delta){
