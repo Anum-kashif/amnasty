@@ -4,21 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AMNASTY Pakistan | Affordable Online Shopping</title>
+<title>AMNASTY | The Affordable Luxury Edit</title>
 <link rel="icon" type="image/png" href="favicon.png">
-<meta name="description" content="Shop affordable online in Pakistan at AMNASTY. Discover budget-friendly jewellery, cosmetics, fashion accessories, gifts and everyday essentials at amazing prices.">
-
-<meta name="robots" content="index, follow">
-
-<link rel="canonical" href="https://anum-kashif.github.io/amnasty/">
-
-<meta property="og:title" content="AMNASTY | Affordable Online Shopping in Pakistan">
-<meta property="og:description" content="Discover affordable fashion, jewellery, beauty products and lifestyle finds at AMNASTY.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://anum-kashif.github.io/amnasty/">
-
-<meta name="twitter:card" content="summary">
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
@@ -532,6 +519,61 @@ footer{
  .checkout-grid{grid-template-columns:1fr}
  .checkout-page{padding:45px 5%}
 }
+
+.modal-gallery{
+ display:flex;
+ flex-direction:column;
+ min-width:0;
+}
+
+.modal-gallery > img{
+ width:100%;
+ height:360px;
+ object-fit:cover;
+}
+
+.modal-thumbnails{
+ display:flex;
+ gap:10px;
+ padding:12px;
+ overflow-x:auto;
+}
+
+.modal-thumbnails img{
+ width:65px;
+ height:65px;
+ min-width:65px;
+ object-fit:cover;
+ cursor:pointer;
+ border:2px solid transparent;
+ opacity:.7;
+}
+
+.modal-thumbnails img.active{
+ border-color:var(--gold);
+ opacity:1;
+}
+
+.variant-btn{
+ padding:9px 16px;
+ margin:5px 6px 5px 0;
+ border:1px solid var(--gold);
+ background:transparent;
+ color:var(--wine);
+ cursor:pointer;
+}
+
+.variant-btn.selected{
+ background:var(--wine);
+ color:white;
+ border-color:var(--wine);
+}
+
+@media(max-width:600px){
+ .modal-gallery > img{
+  height:260px;
+ }
+}
 @media(max-width:400px){
  .category-grid{gap:10px}
  .category-card{height:175px}
@@ -629,7 +671,7 @@ footer{
   </div>
   <div class="hero-visual">
    <div class="hero-frame">
-    <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=85" alt="alt="Affordable fashion and lifestyle products at AMNASTY Pakistan"">
+    <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=85" alt="Fashion and lifestyle inspiration">
    </div>
    <div class="hero-stamp">Lovely<br>finds<br>for less</div>
   </div>
@@ -766,7 +808,7 @@ footer{
  <div class="section-head">
   <div class="section-kicker">Almost yours</div>
   <h2>Complete Your Order</h2>
-  <p>Minimum product subtotal Rs.1,500. Flat delivery Rs.250.</p>
+  <p>Minimum product subtotal Rs.1,500. Flat delivery Rs.300.</p>
  </div>
  <div class="checkout-grid">
   <div class="checkout-form">
@@ -857,28 +899,35 @@ footer{
  <div id="wishlistItems"></div>
 </aside>
 
-<div class="modal" id="productModal" onclick="if(event.target===this)closeModal()">
+ onclick="if(event.target===this)closeModal()">
  <div class="modal-box">
-  <button class="modal-close" onclick="closeModal()">×</button>
+ <button class="modal-close" onclick="closeModal()">×</button>
+
+ <div class="modal-gallery">
   <img id="modalImage" src="" alt="Product">
-  <div class="modal-content">
-   <div class="section-kicker">AMNASTY FIND</div>
-   <h2 id="modalName"></h2>
-   <p id="modalDescription"></p>
-   <div class="price" id="modalPrice"></div>
-   <p>Affordable little find. Add it to your shopping bag to order.</p>
-   <button class="gold-btn" id="modalAdd">Add to Bag</button>
-  </div>
+  <div class="modal-thumbnails" id="modalThumbnails"></div>
+ </div>
+
+ <div class="modal-content">
+  <div class="section-kicker">AMNASTY FIND</div>
+  <h2 id="modalName"></h2>
+  <p id="modalDescription"></p>
+  <div class="price" id="modalPrice"></div>
+  <div id="modalVariants"></div>
+  <p>Affordable little find. Add it to your shopping bag to order.</p>
+  <button class="gold-btn" id="modalAdd">Add to Bag</button>
  </div>
 </div>
 
-<button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="Sound on/off">
+<button  <div class="modal" id="productModal"class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="Sound on/off">
  <svg id="soundIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
   <path d="M4 10v4h4l5 4V6l-5 4H4z"/>
   <path d="M17 9a5 5 0 0 1 0 6M19 5a10 10 0 0 1 0 14"/>
  </svg>
 </button>
 <div class="toast" id="toast"></div>
+
+<script src="products.js"></script>
 
 <script>
 const SETTINGS={
@@ -887,25 +936,6 @@ const SETTINGS={
   deliveryCharge:250,
   usdToPkr:280
 };
-
-const products=[
- {id:1,name:"Golden Pearl Earrings",category:"Jewellery",price:220,image:"https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=700&q=85",tag:"Popular",description:"A delicate everyday jewellery find with a timeless finish."},
- {id:2,name:"Minimal Ring",category:"Jewellery",price:180,image:"https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=700&q=85",tag:"New",description:"A minimal little accessory for your everyday look."},
- {id:3,name:"Beauty Blender",category:"Beauty",price:150,image:"https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=700&q=85",tag:"Popular",description:"A useful beauty accessory for your makeup routine."},
- {id:4,name:"Makeup Brush",category:"Beauty",price:240,image:"https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=700&q=85",tag:"Best Seller",description:"A practical makeup brush for your beauty collection."},
- {id:5,name:"Hair Claw Clip",category:"Accessories",price:120,image:"https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=700&q=85",tag:"Popular",description:"An easy everyday hair accessory."},
- {id:6,name:"Fashion Sunglasses",category:"Accessories",price:250,image:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=700&q=85",tag:"Trending",description:"A stylish accessory to complete your look."},
- {id:7,name:"Decorative Candle",category:"Home",price:230,image:"https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=700&q=85",tag:"New",description:"A lovely decorative touch for your space."},
- {id:8,name:"Mini Vase",category:"Home",price:250,image:"https://images.unsplash.com/photo-1578500494198-246f612d3b3d?auto=format&fit=crop&w=700&q=85",tag:"Popular",description:"A little home accent for a beautiful corner."},
- {id:9,name:"Birthday Ribbon Set",category:"Birthday",price:180,image:"https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=700&q=85",tag:"Celebration",description:"A colourful little addition to birthday decorations."},
- {id:10,name:"Gift Wrap Accessories",category:"Birthday",price:200,image:"https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=700&q=85",tag:"Gift Pick",description:"Finishing touches for your thoughtful gifts."},
- {id:11,name:"Kitchen Organizer",category:"Kitchen",price:250,image:"https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=700&q=85",tag:"Useful Find",description:"A practical addition to your kitchen."},
- {id:12,name:"Mini Kitchen Tool",category:"Kitchen",price:170,image:"https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=700&q=85",tag:"New",description:"A handy everyday kitchen accessory."},
- {id:13,name:"Mini Plush Toy",category:"Toys",price:250,image:"https://images.unsplash.com/photo-1559454403-b8fb88521f11?auto=format&fit=crop&w=700&q=85",tag:"Gift Pick",description:"A sweet little gift for someone special."},
- {id:14,name:"Desk Accessory",category:"Home",price:190,image:"https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=700&q=85",tag:"Useful Find",description:"A small detail to brighten your desk."},
- {id:15,name:"Mobile Cover",category:"Accessories",price:220,image:"https://images.unsplash.com/photo-1603313011101-320f26a4f6f6?auto=format&fit=crop&w=700&q=85",tag:"Trending",description:"A simple phone accessory for everyday use."},
- {id:16,name:"Flower Hair Pin",category:"Accessories",price:130,image:"https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=700&q=85",tag:"New",description:"A delicate hair detail for your collection."}
-];
 
 let cart=JSON.parse(localStorage.getItem("amnasty_cart")||"[]");
 let wishlist=JSON.parse(localStorage.getItem("amnasty_wishlist")||"[]");
@@ -1071,18 +1101,24 @@ function closeWishlist(){
  document.getElementById("overlay").classList.remove("show");
 }
 
+ 
 function addToCart(id){
  const product=getProduct(id);
  if(!product)return;
 
- const existing=cart.find(item=>item.id===id);
+ const variantName = activeVariantName || "";
+ const existing=cart.find(item=>
+  item.id===id && (item.variant || "")===variantName
+ );
+
  if(existing)existing.qty++;
- else cart.push({id,qty:1});
+ else cart.push({id,qty:1,variant:variantName});
 
  saveCart();
  renderCart();
  showToast("Added to your shopping bag");
 }
+
 function changeQty(id,amount){
  const item=cart.find(i=>i.id===id);
  if(!item)return;
@@ -1104,6 +1140,7 @@ function subtotal(){
   return sum+(p?p.price*item.qty:0);
  },0);
 }
+ 
 function renderCart(){
  const box=document.getElementById("cartItems");
 
@@ -1113,7 +1150,7 @@ function renderCart(){
   return;
  }
 
- box.innerHTML=cart.map(item=>{
+ box.innerHTML=cart.map((item,index)=>{
   const p=getProduct(item.id);
   if(!p)return "";
 
@@ -1121,14 +1158,15 @@ function renderCart(){
    <img src="${p.image}" alt="${p.name}">
    <div>
     <h4>${p.name}</h4>
+    ${item.variant?`<p>Design: ${item.variant}</p>`:""}
     <p>${money(p.price)}</p>
     <div class="qty">
-     <button onclick="changeQty(${p.id},-1)">−</button>
+     <button onclick="changeCartLine(${index},-1)">−</button>
      <span>${item.qty}</span>
-     <button onclick="changeQty(${p.id},1)">+</button>
+     <button onclick="changeCartLine(${index},1)">+</button>
     </div>
    </div>
-   <button class="remove-btn" onclick="removeItem(${p.id})">Remove</button>
+   <button class="remove-btn" onclick="removeCartLine(${index})">Remove</button>
   </div>`;
  }).join("");
 
@@ -1143,6 +1181,22 @@ function renderCart(){
   <button class="gold-btn checkout-btn" onclick="goCheckout()" ${sub<SETTINGS.minimumOrder?"disabled":""}>Continue to Checkout</button>
   <p class="small-note">Flat delivery charge: Rs.250. No extra delivery fee on larger orders.</p>`;
 }
+
+function changeCartLine(index,delta){
+ if(!cart[index])return;
+ cart[index].qty+=delta;
+ if(cart[index].qty<=0)cart.splice(index,1);
+ saveCart();
+ renderCart();
+}
+
+function removeCartLine(index){
+ if(!cart[index])return;
+ cart.splice(index,1);
+ saveCart();
+ renderCart();
+}
+
 function openCart(){
  closeWishlist();
  document.getElementById("cartDrawer").classList.add("open");
@@ -1153,18 +1207,94 @@ function closeCart(){
  document.getElementById("cartDrawer").classList.remove("open");
  document.getElementById("overlay").classList.remove("show");
 }
-function openProduct(id){
- const p=getProduct(id);
- document.getElementById("modalImage").src=p.image;
- document.getElementById("modalName").textContent=p.name;
- document.getElementById("modalDescription").textContent=p.description;
- document.getElementById("modalPrice").textContent=money(p.price)+"  |  "+usd(p.price);
- document.getElementById("modalAdd").onclick=()=>{addToCart(id);closeModal()};
+
+let activeProductImages = [];
+let activeVariantName = "";
+
+function showProductImages(images) {
+ activeProductImages = images && images.length ? images : [];
+ const mainImage = document.getElementById("modalImage");
+ const thumbnails = document.getElementById("modalThumbnails");
+
+ if (!activeProductImages.length) return;
+
+ mainImage.src = activeProductImages[0];
+ thumbnails.innerHTML = "";
+
+ activeProductImages.forEach((src, index) => {
+  const thumb = document.createElement("img");
+  thumb.src = src;
+  thumb.alt = "Product image " + (index + 1);
+  thumb.className = index === 0 ? "active" : "";
+
+  thumb.onclick = () => {
+   mainImage.src = src;
+   thumbnails.querySelectorAll("img").forEach(img => img.classList.remove("active"));
+   thumb.classList.add("active");
+  };
+
+  thumbnails.appendChild(thumb);
+ });
+}
+
+function openProduct(id) {
+ const p = getProduct(id);
+ activeVariantName = "";
+
+ document.getElementById("modalName").textContent = p.name;
+ document.getElementById("modalDescription").textContent = p.description;
+ document.getElementById("modalPrice").textContent =
+  money(p.price) + "  |  " + usd(p.price);
+
+ showProductImages(p.images && p.images.length ? p.images : [p.image]);
+
+ const variantsBox = document.getElementById("modalVariants");
+ variantsBox.innerHTML = "";
+
+ if (p.variants && p.variants.length) {
+  const heading = document.createElement("p");
+  heading.textContent = "Choose Design / Colour:";
+  variantsBox.appendChild(heading);
+
+  p.variants.forEach((variant, index) => {
+   const btn = document.createElement("button");
+   btn.type = "button";
+   btn.textContent = variant.name;
+   btn.className = "variant-btn";
+
+   btn.onclick = () => {
+    activeVariantName = variant.name;
+
+    variantsBox.querySelectorAll(".variant-btn").forEach(b =>
+     b.classList.remove("selected")
+    );
+    btn.classList.add("selected");
+
+    const images = variant.images && variant.images.length
+     ? variant.images
+     : variant.image ? [variant.image] : p.images;
+
+    showProductImages(images);
+   };
+
+   variantsBox.appendChild(btn);
+
+   if (index === 0) btn.click();
+  });
+ }
+
+ document.getElementById("modalAdd").onclick = () => {
+  addToCart(id);
+  closeModal();
+ };
+
  document.getElementById("productModal").classList.add("show");
 }
+
 function closeModal(){
  document.getElementById("productModal").classList.remove("show");
 }
+ 
 function goCheckout(){
  if(subtotal()<SETTINGS.minimumOrder){
   showToast("Minimum product subtotal is Rs.1,500");
@@ -1179,18 +1309,27 @@ function goCheckout(){
 
  document.getElementById("checkoutItems").innerHTML=cart.map(item=>{
   const p=getProduct(item.id);
-  return `<div class="total-row"><span>${p.name} × ${item.qty}</span><strong>${money(p.price*item.qty)}</strong></div>`;
+  return `<div class="total-row">
+   <span>
+    ${p.name}
+    ${item.variant?`<br><small>Design: ${item.variant}</small>`:""}
+    × ${item.qty}
+   </span>
+   <strong>${money(p.price*item.qty)}</strong>
+  </div>`;
  }).join("");
 
  document.getElementById("checkoutSubtotal").textContent=money(sub);
  document.getElementById("checkoutTotal").textContent=money(sub+SETTINGS.deliveryCharge);
  window.scrollTo({top:0,behavior:"smooth"});
 }
+
 function showHome(){
  document.getElementById("home").style.display="block";
  document.getElementById("checkoutPage").classList.remove("show");
  window.scrollTo({top:0,behavior:"smooth"});
 }
+ 
 document.getElementById("orderForm").addEventListener("submit",function(e){
  e.preventDefault();
 
@@ -1204,7 +1343,14 @@ document.getElementById("orderForm").addEventListener("submit",function(e){
  const address=document.getElementById("customerAddress").value.trim();
  const city=document.getElementById("customerCity").value.trim();
  const notes=document.getElementById("customerNotes").value.trim();
- const payment=document.querySelector('input[name="payment"]:checked').value;
+
+ const selectedPayment=document.querySelector('input[name="payment"]:checked');
+ if(!selectedPayment){
+  showToast("Please select a payment method");
+  return;
+ }
+
+ const payment=selectedPayment.value;
  const sub=subtotal();
 
  let message=`*AMNASTY ORDER*%0A%0A`;
@@ -1213,7 +1359,9 @@ document.getElementById("orderForm").addEventListener("submit",function(e){
 
  cart.forEach(item=>{
   const p=getProduct(item.id);
-  message+=`${encodeURIComponent(p.name)} x ${item.qty} = ${encodeURIComponent(money(p.price*item.qty))}%0A`;
+  if(!p)return;
+
+  message+=`${encodeURIComponent(p.name)}${item.variant?" - "+encodeURIComponent(item.variant):""} x ${item.qty} = ${encodeURIComponent(money(p.price*item.qty))}%0A`;
  });
 
  message+=`%0ASubtotal: ${encodeURIComponent(money(sub))}%0ADelivery: ${encodeURIComponent(money(SETTINGS.deliveryCharge))}%0A*Total: ${encodeURIComponent(money(sub+SETTINGS.deliveryCharge))}*%0A`;
@@ -1306,6 +1454,8 @@ renderTrending();
 renderWishlist();
 updateCartCount();
 renderCart();
+  
 </script>
+
 </body>
 </html>
