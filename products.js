@@ -1,5 +1,5 @@
 
-const products = [
+let products = [
   {
     id: 1,
     name: "Golden Pearl Earrings",
