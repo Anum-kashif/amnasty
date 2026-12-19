@@ -62,6 +62,11 @@ input,textarea,select{width:100%;border:1px solid var(--line);border-radius:9px;
           <div class="field"><label for="productTag">PRODUCT TAG</label><input id="productTag" placeholder="e.g. New, Popular, Best Seller"></div>
           <div class="field"><label for="productActive">VISIBILITY</label><select id="productActive"><option value="true">Active — show on website</option><option value="false">Inactive — hide from website</option></select></div>
           <div class="field full"><label for="productDescription">DESCRIPTION</label><textarea id="productDescription" placeholder="Write a short product description"></textarea></div>
+ <div class="field full">
+  <label for="productColors">AVAILABLE COLORS (OPTIONAL)</label>
+  <input id="productColors" type="text" placeholder="Pink, Cream, Burgundy">
+  <div class="muted">Enter colors separated by commas. Leave empty if the product has no color options.</div>
+</div>
           <div class="field full"><label for="productImage">MAIN PRODUCT PHOTO *</label><input id="productImage" type="file" accept="image/*"><div class="muted">Choose one clear product photo. For an existing product, leave this empty to keep its current photo.</div><div id="mainPreview" class="preview"></div></div>
           <div class="field full"><label for="productGallery">ADDITIONAL PHOTOS (OPTIONAL)</label><input id="productGallery" type="file" accept="image/*" multiple><div class="muted">Select extra photos for the product detail gallery. Existing gallery photos are kept when editing unless replaced below.</div><div id="galleryPreview" class="preview"></div></div>
         </div>
@@ -142,6 +147,9 @@ function openForm(product=null){
     $("productId").value=product.id; $("productName").value=product.name||""; $("productCategory").value=product.category||"";
     $("productPrice").value=product.price??""; $("productStock").value=product.stock??0; $("productTag").value=product.tag||"";
     $("productDescription").value=product.description||""; $("productActive").value=String(product.is_active!==false);
+    $("productColors").value = Array.isArray(product.available_colors)
+  ? product.available_colors.join(", ")
+  : "";
     if(product.image) $("mainPreview").innerHTML=`<img src="${escapeHtml(product.image)}" alt="Current photo">`;
     const imgs=Array.isArray(product.images)?product.images:[];
     $("galleryPreview").innerHTML=imgs.map(url=>`<img src="${escapeHtml(url)}" alt="Gallery photo">`).join("");
@@ -170,6 +178,10 @@ $("productForm").addEventListener("submit",async e=>{
       image,
       images:gallery.length?[image,...gallery.filter(url=>url!==image)]:[image],
       description:$("productDescription").value.trim(),
+      available_colors: $("productColors").value
+  .split(",")
+  .map(color => color.trim())
+  .filter(Boolean),
       tag:$("productTag").value.trim(),
       stock:Math.max(0,Number($("productStock").value)||0),
       is_active:$("productActive").value==="true"
