@@ -1562,7 +1562,7 @@ document.getElementById("orderForm").addEventListener("submit",function(e){
   const p=getProduct(item.id);
   if(!p)return;
 
-  message+=`${encodeURIComponent(p.name)}${item.variant?" - "+encodeURIComponent(item.variant):""} x ${item.qty} = ${encodeURIComponent(money(p.price*item.qty))}%0A`;
+   message+=`${encodeURIComponent(p.name)}${item.variant?" - "+encodeURIComponent(item.variant):""}${item.color?" - Color: "+encodeURIComponent(item.color):""} x ${item.qty} = ${encodeURIComponent(money(p.price*item.qty))}%0A`;
  });
 message+=`${encodeURIComponent(p.name)}${item.variant?" - "+encodeURIComponent(item.variant):""}${item.color?" - Color: "+encodeURIComponent(item.color):""} x ${item.qty} = ${encodeURIComponent(money(p.price*item.qty))}%0A`;
 
