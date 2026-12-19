@@ -620,7 +620,28 @@ footer{
 .back-to-top{position:fixed;right:22px;bottom:24px;z-index:90;width:45px;height:45px;border:1px solid var(--gold);border-radius:50%;background:var(--wine);color:var(--gold-light);font-size:21px;box-shadow:var(--shadow);display:none;place-items:center}
 .back-to-top.show{display:grid}
 @media(max-width:600px){.related-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.related-card img{height:78px}.related-card div{padding:6px}.related-card strong{font-size:11px}.related-products{padding:18px 14px}.back-to-top{right:14px;bottom:16px}}
-
+.color-options{
+  margin:18px 0;
+}
+.color-options p{
+  margin-bottom:10px!important;
+  color:var(--wine)!important;
+  font-weight:600;
+}
+.color-btn{
+  border:1px solid var(--gold);
+  background:white;
+  color:var(--wine);
+  padding:9px 15px;
+  margin:0 7px 8px 0;
+  font-size:11px;
+  transition:.2s;
+}
+.color-btn.selected,
+.color-btn:hover{
+  background:var(--wine);
+  color:var(--gold-light);
+}
 </style>
 </head>
 
@@ -1051,7 +1072,7 @@ function productCard(p){
    <p>${p.category}</p>
    <div class="price-row">
     <div class="price">${money(p.price)}<small>${usd(p.price)} approx.</small></div>
-    <button class="add-btn" onclick="event.stopPropagation();addToCart(${p.id})" aria-label="Add to bag">
+    <button class="add-btn" onclick="event.stopPropagation();${Array.isArray(p.available_colors)&&p.available_colors.length?'openProduct('+p.id+')':'addToCart('+p.id+')'}" aria-label="Add to bag">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M12 5v14M5 12h14"/>
      </svg>
@@ -1181,17 +1202,32 @@ function closeWishlist(){
 }
 
  
-function addToCart(id){
+ function addToCart(id){
  const product=getProduct(id);
  if(!product)return;
 
  const variantName = activeVariantName || "";
+ const colorName = activeColorName || "";
+
+ if(Array.isArray(product.available_colors) &&
+    product.available_colors.length && !colorName){
+  showToast("Please select a colour first");
+  return;
+ }
+
  const existing=cart.find(item=>
-  item.id===id && (item.variant || "")===variantName
+  Number(item.id)===Number(id) &&
+  (item.variant||"")===variantName &&
+  (item.color||"")===colorName
  );
 
  if(existing)existing.qty++;
- else cart.push({id,qty:1,variant:variantName});
+ else cart.push({
+  id:Number(id),
+  qty:1,
+  variant:variantName,
+  color:colorName
+ });
 
  saveCart();
  renderCart();
@@ -1238,6 +1274,7 @@ function renderCart(){
    <div>
     <h4>${p.name}</h4>
     ${item.variant?`<p>Design: ${item.variant}</p>`:""}
+    ${item.color?`<p>Color: ${item.color}</p>`:""}
     <p>${money(p.price)}</p>
     <div class="qty">
      <button onclick="changeCartLine(${index},-1)">−</button>
@@ -1289,6 +1326,7 @@ function closeCart(){
 
 let activeProductImages = [];
 let activeVariantName = "";
+ let activeColorName = "";
 
 function showProductImages(images) {
  activeProductImages = images && images.length ? images : [];
@@ -1371,6 +1409,7 @@ function openProduct(id) {
  saveRecentlyViewed(id);
  renderRelatedProducts(p);
  activeVariantName = "";
+ activeColorName = "";
 
  document.getElementById("modalName").textContent = p.name;
  document.getElementById("modalDescription").textContent = p.description;
@@ -1380,6 +1419,36 @@ function openProduct(id) {
  showProductImages(p.images && p.images.length ? p.images : (p.image ? [p.image] : []));
 
  const variantsBox = document.getElementById("modalVariants");
+ if(Array.isArray(p.available_colors) && p.available_colors.length){
+
+ const colorBox=document.createElement("div");
+ colorBox.className="color-options";
+
+ const heading=document.createElement("p");
+ heading.textContent="Choose Available Colour:";
+ colorBox.appendChild(heading);
+
+ p.available_colors.forEach(color=>{
+  const btn=document.createElement("button");
+  btn.type="button";
+  btn.className="color-btn";
+  btn.textContent=color;
+
+  btn.onclick=()=>{
+   activeColorName=color;
+
+   colorBox.querySelectorAll(".color-btn").forEach(b=>
+    b.classList.remove("selected")
+   );
+
+   btn.classList.add("selected");
+  };
+
+  colorBox.appendChild(btn);
+ });
+
+ variantsBox.appendChild(colorBox);
+}
  variantsBox.innerHTML = "";
 
  if (p.variants && p.variants.length) {
@@ -1444,6 +1513,7 @@ function goCheckout(){
    <span>
     ${p.name}
     ${item.variant?`<br><small>Design: ${item.variant}</small>`:""}
+    ${item.color?`<br><small>Color: ${item.color}</small>`:""}
     × ${item.qty}
    </span>
    <strong>${money(p.price*item.qty)}</strong>
@@ -1494,6 +1564,7 @@ document.getElementById("orderForm").addEventListener("submit",function(e){
 
   message+=`${encodeURIComponent(p.name)}${item.variant?" - "+encodeURIComponent(item.variant):""} x ${item.qty} = ${encodeURIComponent(money(p.price*item.qty))}%0A`;
  });
+message+=`${encodeURIComponent(p.name)}${item.variant?" - "+encodeURIComponent(item.variant):""}${item.color?" - Color: "+encodeURIComponent(item.color):""} x ${item.qty} = ${encodeURIComponent(money(p.price*item.qty))}%0A`;
 
  message+=`%0ASubtotal: ${encodeURIComponent(money(sub))}%0ADelivery: ${encodeURIComponent(money(SETTINGS.deliveryCharge))}%0A*Total: ${encodeURIComponent(money(sub+SETTINGS.deliveryCharge))}*%0A`;
  message+=`Payment: ${encodeURIComponent(payment)}%0ANotes: ${encodeURIComponent(notes||"None")}`;
