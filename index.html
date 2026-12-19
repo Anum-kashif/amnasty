@@ -1419,6 +1419,7 @@ function openProduct(id) {
  showProductImages(p.images && p.images.length ? p.images : (p.image ? [p.image] : []));
 
  const variantsBox = document.getElementById("modalVariants");
+ variantsBox.innerHTML = "";
  if(Array.isArray(p.available_colors) && p.available_colors.length){
 
  const colorBox=document.createElement("div");
@@ -1449,8 +1450,6 @@ function openProduct(id) {
 
  variantsBox.appendChild(colorBox);
 }
- variantsBox.innerHTML = "";
-
  if (p.variants && p.variants.length) {
   const heading = document.createElement("p");
   heading.textContent = "Choose Design / Colour:";
